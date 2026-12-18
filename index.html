@@ -106,7 +106,14 @@ body{background:#071A33 url('natal.jpg') no-repeat center top !important;backgro
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 <script>
-const firebaseConfig={apiKey:"COLE_AQUI",authDomain:"COLE_AQUI",projectId:"COLE_AQUI",storageBucket:"COLE_AQUI",messagingSenderId:"COLE_AQUI",appId:"COLE_AQUI"};
+const firebaseConfig = {
+  apiKey: "AIzaSyDvfQVSZvRkK47adUoL1pw2u7KAF6o_mmA",
+  authDomain: "natal-prospector.firebaseapp.com",
+  projectId: "natal-prospector",
+  storageBucket: "natal-prospector.firebasestorage.app",
+  messagingSenderId: "606172672753",
+  appId: "1:606172672753:web:470b3c21f0514b0062797c"
+};
 let db=null; try{firebase.initializeApp(firebaseConfig); db=firebase.firestore();}catch(e){}
 let ADMINS=["Dono","Mariane","Felipe","Diogo"];
 let PROSPECTORES=["Roberto","Wendell","Sergio","Alexandre","Aurelio","Jefferson","Lucas","Tiago","Gustavo"];
@@ -137,7 +144,7 @@ if(db){await db.collection("natal_ornamentacao").add(reg);}else{let l=JSON.parse
 alert("Local salvo! Pode cadastrar o próximo."); itensAtuais=[]; document.getElementById("local").value=""; renderItens(); carregar();
 }
 function lerFoto(f){return new Promise(res=>{let r=new FileReader(); r.onload=e=>res(e.target.result); r.readAsDataURL(f);});}
-async function carregar(){if(db){let s=await db.collection("natal_ornamentacao").get(); dados=s.docs.map(d=>d.data());}else{dados=JSON.parse(localStorage.getItem("natal_dados")||"[]");} renderProspector(); if(role==="ADMIN") renderAdmin();}
+async function carregar(){if(db){db.collection("natal_ornamentacao").onSnapshot((s)=>{dados=s.docs.map(d=>d.data()); renderProspector(); if(role==="ADMIN") renderAdmin();});}else{dados=JSON.parse(localStorage.getItem("natal_dados")||"[]"); renderProspector(); if(role==="ADMIN") renderAdmin();}}
 function renderProspector(){let meus=dados.filter(d=>d.prospector===usuario); let html=meus.length?"":"<p>Nenhum cadastro ainda.</p>"; meus.forEach(d=>{html+=`<div class="item"><b>${d.cidade} - ${d.local}</b><br>Total: <b>${d.totalW} W</b> | ${d.totalKwh.toFixed(1)} kWh/mês<br>${d.itens.map(it=>`- ${it.tipo}: ${it.qtd} piscas = ${it.watts} W`).join("<br")}<br><small>${d.data}</small></div>`;}); document.getElementById("listaMeus").innerHTML=html;}
 function renderAdmin(){let filtro=document.getElementById("filtroCidade").value.toLowerCase(); let lista=dados.filter(d=>!filtro||d.cidade.toLowerCase().includes(filtro)); document.getElementById("kpiCidades").innerText=new Set(lista.map(d=>d.cidade)).size; document.getElementById("kpiLocais").innerText=lista.length; document.getElementById("kpiPiscas").innerText=lista.reduce((a,d)=>a+d.itens.reduce((x,y)=>x+y.qtd,0),0); document.getElementById("kpiWatts").innerText=lista.reduce((a,d)=>a+d.totalW,0)+" W"; let html=lista.length?"":"<div class='card'>Nenhum dado ainda.</div>"; lista.forEach(d=>{html+=`<div class="card item"><b>${d.cidade} - ${d.local}</b> | Por: ${d.prospector}<br>Total: <b>${d.totalW} W</b><br>${d.itens.map(it=>`- ${it.tipo}: ${it.qtd} = ${it.watts} W - IP: ${it.ligada}`).join("<br")}<br><small>${d.data}</small></div>`;}); document.getElementById("listaAdmin").innerHTML=html;}
 function cadastrarProspector(){let n=document.getElementById("novoProspector").value.trim(); if(!n) return alert("Digite o nome"); PROSPECTORES.push(n); alert("Prospector "+n+" cadastrado!"); document.getElementById("novoProspector").value="";}
