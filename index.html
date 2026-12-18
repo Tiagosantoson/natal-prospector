@@ -60,10 +60,14 @@ body{background:#071A33 url('natal.jpg') no-repeat center top !important;backgro
 <div id="tela-admin" class="card hidden">
 <button class="sec" onclick="voltarAdmin()">◀ SAIR</button>
 <h2 style="color:#0F2A4A">Painel do Admin</h2>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
-<button id="btnAbaPainel" class="abaBtn ativa" onclick="trocarAbaAdmin('painel')">PAINEL</button>
-<button id="btnAbaCadastro" class="abaBtn" onclick="trocarAbaAdmin('cadastro')">CADASTRAR ORNAMENTAÇÃO</button>
-<button id="btnAbaFotos" class="abaBtn" onclick="trocarAbaAdmin('fotos')">FOTOS</button>
+<div style="position:relative">
+<button onclick="abrirMenuAdmin()" style="font-size:22px;background:#0F2A4A;color:#fff;border:none;border-radius:8px;padding:6px 12px">☰</button>
+<div id="menuAdmin" class="hidden" style="position:absolute;top:45px;left:0;background:#fff;border:1px solid #ddd;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,0.15);z-index:10;width:220px;padding:8px">
+<button class="abaBtn" style="width:100%;text-align:left;margin-bottom:6px" onclick="trocarAbaAdmin('painel');fecharMenuAdmin()">PAINEL</button>
+<button class="abaBtn" style="width:100%;text-align:left;margin-bottom:6px" onclick="trocarAbaAdmin('cadastro');fecharMenuAdmin()">CADASTRAR ORNAMENTAÇÃO</button>
+<button class="abaBtn" style="width:100%;text-align:left;margin-bottom:6px" onclick="trocarAbaAdmin('fotos');fecharMenuAdmin()">FOTOS</button>
+<button class="abaBtn" style="width:100%;text-align:left" onclick="trocarAbaAdmin('painel');fecharMenuAdmin()">CADASTRAR USUÁRIOS</button>
+</div>
 </div>
 <div id="abaPainel">
 <h3 style="color:#0F2A4A">Cadastrar novo prospector</h3><input id="novoProspectorNome" placeholder="Nome do prospector"><input id="novoProspectorEmail" placeholder="Email"><input id="novoProspectorSenha" placeholder="Senha"><button class="sec" onclick="cadastrarProspector()">Cadastrar Prospector</button>
@@ -159,6 +163,8 @@ function lerFoto(f){return new Promise(res=>{let r=new FileReader(); r.onload=e=
 async function carregar(){if(db){db.collection("natal_ornamentacao").onSnapshot((s)=>{dados=s.docs.map(d=>d.data()); renderProspector(); if(role==="ADMIN") renderAdmin();});}else{dados=JSON.parse(localStorage.getItem("natal_dados")||"[]"); renderProspector(); if(role==="ADMIN") renderAdmin();}}
 function renderProspector(){let meus=dados.filter(d=>d.prospector===usuario); let html=meus.length?"":"<p>Nenhum cadastro ainda.</p>"; meus.forEach(d=>{html+=`<div class="item"><b>${d.cidade} - ${d.local}</b><br>Total: <b>${d.totalW} W</b> | ${d.totalKwh.toFixed(1)} kWh/mês<br>${d.itens.map(it=>`- ${it.tipo}: ${it.qtd} piscas = ${it.watts} W`).join("<br")}<br><small>${d.data}</small></div>`;}); document.getElementById("listaMeus").innerHTML=html;}
 function trocarAbaAdmin(aba){['painel','cadastro','fotos'].forEach(a=>{document.getElementById('aba'+a.charAt(0).toUpperCase()+a.slice(1)).classList.toggle('hidden',a!==aba); document.getElementById('btnAba'+a.charAt(0).toUpperCase()+a.slice(1)).classList.toggle('ativa',a===aba);}); if(aba==='fotos') renderGaleria();}
+function abrirMenuAdmin(){document.getElementById('menuAdmin').classList.toggle('hidden');}
+function fecharMenuAdmin(){document.getElementById('menuAdmin').classList.add('hidden');}
 function cadastrarAdmin(){let n=document.getElementById('novoAdminNome').value.trim(), e=document.getElementById('novoAdminEmail').value.trim().toLowerCase(), s=document.getElementById('novoAdminSenha').value.trim(); if(!n||!e||!s) return alert('Preencha tudo'); if(usuarios[e]) return alert('Email já existe'); usuarios[e]={senha:s,nome:n,role:'admin'}; localStorage.setItem('usuarios',JSON.stringify(usuarios)); alert('Admin cadastrado!');}
 let itensAdm=[];
 async function adicionarItemAdm(){let tipo=document.getElementById('tipoAdm').value, qtd=parseInt(document.getElementById('qtdAdm').value)||1; let arq=document.getElementById('fotosAdm').files; let fotos=[]; for(let f of arq) fotos.push(await lerFoto(f)); document.getElementById('fotosAdm').value=''; itensAdm.push({tipo,qtd,watts:qtd*10,ligada:document.getElementById('ligadaAdm').value,fotos}); renderItensAdm();}
