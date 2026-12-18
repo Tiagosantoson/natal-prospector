@@ -91,7 +91,7 @@ body{background:#071A33 url('natal.jpg') no-repeat center top !important;backgro
 </div>
 </div>
 
-<div id="tela-prospector">
+<div id="tela-prospector" class="hidden">
 <div class="card">
 <h3 style="margin:0;color:#0F2A4A">Novo Local</h3>
 <div class="row2"><div><label>Cidade</label><input id="cidade" placeholder="Ex: Marechal Deodoro"></div><div><label>Local (Praça / Bairro)</label><input id="local" placeholder="Ex: Praça do Centro Histórico"></div></div>
@@ -141,7 +141,7 @@ let tipoSel="", usuario="", role="", dados=[], itensAtuais=[];
 function norm(s){return s.trim().toLowerCase();}
 function acharNome(n){let a=ADMINS.find(x=>norm(x)===norm(n)); if(a) return {nome:a,role:"ADMIN"}; let p=PROSPECTORES.find(x=>norm(x)===norm(n)); if(p) return {nome:p,role:"PROSPECTOR"}; return null;}
 function entrar(){let n=document.getElementById("nomeLogin").value; let f=acharNome(n); if(!f){document.getElementById("erroLogin").innerText="Nome não autorizado. Fala com o administrativo."; return;} usuario=f.nome; role=f.role; localStorage.setItem("natal_user",usuario); localStorage.setItem("natal_role",role); mostrarApp();}
-function mostrarApp(){document.getElementById("tela-login").classList.add("hidden"); document.getElementById("app").classList.remove("hidden"); document.getElementById("olaUser").innerText="Olá, "+usuario; document.getElementById("badgeRole").innerText=role; if(role==="ADMIN") document.getElementById("tela-admin").classList.remove("hidden"); renderItens(); carregar();}
+function mostrarApp(){document.getElementById("tela-login").classList.add("hidden");document.getElementById("app").classList.remove("hidden");document.getElementById("tela-prospector").classList.remove("hidden")}
 function sair(){localStorage.clear(); location.reload();}
 function selTipo(el,t){document.querySelectorAll(".chip").forEach(c=>c.classList.remove("on")); el.classList.add("on"); tipoSel=t;}
 document.getElementById("qtd").addEventListener("input",()=>{let q=parseInt(document.getElementById("qtd").value||0); let w=q*3; let kwh=(w*12*30/1000).toFixed(1); document.getElementById("calcAuto").innerText=`Potência: ${w} W | Consumo: ${kwh} kWh/mês (12h/dia)`;});
