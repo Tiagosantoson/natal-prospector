@@ -92,7 +92,7 @@ body{background:#071A33 url('natal.jpg') no-repeat center top !important;backgro
 <label>Quantidade de piscas</label><input id="qtd" type="number" placeholder="Ex: 50">
 <p id="calcAuto" style="font-weight:bold;color:#0F2A4A">Potência: 0 W | Consumo: 0 kWh/mês (12h/dia)</p>
 <label>Ligada na IP?</label><select id="ligadaIP"><option>Sim</option><option>Não</option><option>Não identificado</option></select>
-<label>Fotos desta ornamentação</label><input id="fotos" type="file" accept="image/*" multiple>
+<label>Tirar foto da ornamentação 📷</label><input id="fotos" type="file" accept="image/*" capture="environment">
 <label>Observação</label><textarea id="obs" placeholder="Ex: Ligado direto no poste"></textarea>
 <button class="outline" onclick="adicionarItem()">+ ADICIONAR OUTRA ORNAMENTAÇÃO</button>
 </div>
@@ -143,7 +143,7 @@ let reg={cidade,local,itens:itensAtuais,totalW,totalKwh,prospector:usuario,data:
 if(db){await db.collection("natal_ornamentacao").add(reg);}else{let l=JSON.parse(localStorage.getItem("natal_dados")||"[]"); l.push(reg); localStorage.setItem("natal_dados",JSON.stringify(l));}
 alert("Local salvo! Pode cadastrar o próximo."); itensAtuais=[]; document.getElementById("local").value=""; renderItens(); carregar();
 }
-function lerFoto(f){return new Promise(res=>{let r=new FileReader(); r.onload=e=>res(e.target.result); r.readAsDataURL(f);});}
+function lerFoto(f){return new Promise(res=>{let r=new FileReader(); r.onload=e=>{let img=new Image(); img.onload=()=>{let c=document.createElement("canvas"); let w=img.width,h=img.height; let max=800; if(w>max){h=h*max/w; w=max;} c.width=w; c.height=h; c.getContext("2d").drawImage(img,0,0,w,h); res(c.toDataURL("image/jpeg",0.6));}; img.src=e.target.result;}; r.readAsDataURL(f);});}
 async function carregar(){if(db){db.collection("natal_ornamentacao").onSnapshot((s)=>{dados=s.docs.map(d=>d.data()); renderProspector(); if(role==="ADMIN") renderAdmin();});}else{dados=JSON.parse(localStorage.getItem("natal_dados")||"[]"); renderProspector(); if(role==="ADMIN") renderAdmin();}}
 function renderProspector(){let meus=dados.filter(d=>d.prospector===usuario); let html=meus.length?"":"<p>Nenhum cadastro ainda.</p>"; meus.forEach(d=>{html+=`<div class="item"><b>${d.cidade} - ${d.local}</b><br>Total: <b>${d.totalW} W</b> | ${d.totalKwh.toFixed(1)} kWh/mês<br>${d.itens.map(it=>`- ${it.tipo}: ${it.qtd} piscas = ${it.watts} W`).join("<br")}<br><small>${d.data}</small></div>`;}); document.getElementById("listaMeus").innerHTML=html;}
 function renderAdmin(){let filtro=document.getElementById("filtroCidade").value.toLowerCase(); let lista=dados.filter(d=>!filtro||d.cidade.toLowerCase().includes(filtro)); document.getElementById("kpiCidades").innerText=new Set(lista.map(d=>d.cidade)).size; document.getElementById("kpiLocais").innerText=lista.length; document.getElementById("kpiPiscas").innerText=lista.reduce((a,d)=>a+d.itens.reduce((x,y)=>x+y.qtd,0),0); document.getElementById("kpiWatts").innerText=lista.reduce((a,d)=>a+d.totalW,0)+" W"; let html=lista.length?"":"<div class='card'>Nenhum dado ainda.</div>"; lista.forEach(d=>{html+=`<div class="card item"><b>${d.cidade} - ${d.local}</b> | Por: ${d.prospector}<br>Total: <b>${d.totalW} W</b><br>${d.itens.map(it=>`- ${it.tipo}: ${it.qtd} = ${it.watts} W - IP: ${it.ligada}`).join("<br")}<br><small>${d.data}</small></div>`;}); document.getElementById("listaAdmin").innerHTML=html;}
