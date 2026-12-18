@@ -8,6 +8,7 @@
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .row2 input,.row2 select{margin:8px 0}
 @media(max-width:500px){.row2{grid-template-columns:1fr 1fr}}
+  .container{max-width:480px;margin:0 auto}
   .abaBtn{padding:10px 14px;border-radius:20px;border:1px solid #0F2A4A;background:#fff;color:#0F2A4A;font-weight:700;cursor:pointer}
 .abaBtn.ativa{background:#0F2A4A;color:#fff}
 .thumb{width:100%;height:140px;object-fit:cover;border-radius:10px;cursor:pointer}
@@ -61,9 +62,10 @@ body{background:#071A33 url('natal.jpg') no-repeat center top !important;backgro
 <div class="topbar"><span id="olaUser" style="font-weight:bold"></span><span id="badgeRole" class="badge"></span><button style="width:auto;padding:8px 12px" onclick="sair()">Sair</button></div>
 
 <div id="tela-admin" class="card hidden">
-<button class="sec" onclick="voltarAdmin()">◀ SAIR</button>
+
 <h2 style="color:#0F2A4A">Painel do Admin</h2>
-<div style="position:relative">
+<button onclick="document.getElementById('menuAdmin').classList.toggle('hidden')" style="background:#0b6e4f;color:#fff;border:0;padding:8px 12px;border-radius:8px;width:auto;display:inline-block">☰ Menu</button>
+  
 <button onclick="abrirMenuAdmin()" style="font-size:22px;background:#0F2A4A;color:#fff;border:none;border-radius:8px;padding:6px 12px">☰</button>
 <div id="menuAdmin" class="hidden" style="position:absolute;top:45px;left:0;width:220px;background:#fff;border:1px solid #ddd;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.2);padding:10px;z-index:99">
 <button class="abaBtn" style="width:100%;text-align:left;margin-bottom:6px" onclick="trocarAbaAdmin('painel');fecharMenuAdmin()">PAINEL</button>
@@ -75,7 +77,7 @@ body{background:#071A33 url('natal.jpg') no-repeat center top !important;backgro
 <div id="abaPainel">
 <h3 style="margin-top:20px">Cadastrar novo prospector</h3><input id="novoProspectorNome" placeholder="Nome do prospector"><button onclick="cadastrarProspector()">Cadastrar</button>
 <h3 style="margin-top:20px">Cadastrar novo admin</h3><input id="novoAdminNome" placeholder="Nome do admin"><button onclick="cadastrarAdmin()">Cadastrar</button>
-<h3 style="color:#0F2A4A;margin-top:20px">Cadastrar nova cidade</h3><input id="novaCidade" placeholder="Nome da cidade"><button class="sec" onclick="cadastrarCidade()">Cadastrar Cidade</button>
+
 <div style="display:flex;gap:10px;margin-top:14px"><div class="card kpi" style="flex:1"><b id="kpiCidades">0</b><br>Cidades</div><div class="card kpi" style="flex:1"><b id="kpiLocais">0</b><br>Locais</div><div class="card kpi" style="flex:1"><b id="kpiPiscas">0</b><br>Pisca-pisca</div><div class="card kpi" style="flex:1"><b id="kpiWatts">0</b><br>Watts</div></div>
 <input id="filtroCidade" placeholder="Filtrar cidade" oninput="renderAdmin()"><div style="display:flex;gap:8px"><button class="outline" onclick="baixarPlanilha()">Baixar planilha</button><button class="outline" onclick="gerarRelatorio()">Gerar relatório</button><button class="danger" onclick="apagarDados()">Apagar dados</button></div>
 <div id="listaAdmin"></div>
