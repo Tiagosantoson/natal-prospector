@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sistema Natal - Prospector</title>
 <style>
+  .abaBtn{padding:10px 14px;border-radius:20px;border:1px solid #0F2A4A;background:#fff;color:#0F2A4A;font-weight:700;cursor:pointer}
+.abaBtn.ativa{background:#0F2A4A;color:#fff}
+.thumb{width:100%;height:140px;object-fit:cover;border-radius:10px;cursor:pointer}
+.galeriaGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 *{box-sizing:border-box;font-family:Arial,sans-serif}
 body{margin:0;color:#fff;min-height:100vh;background:#0F2A4A url('https://images.unsplash.com/photo-1512389142860-9c449e58a543?w=1200&q=80') no-repeat center top;background-size:cover;background-attachment:fixed}
 header{background:rgba(15,42,74,.92);border-bottom:3px solid #C9A227;padding:18px;text-align:center}
@@ -53,25 +57,29 @@ body{background:#071A33 url('natal.jpg') no-repeat center top !important;backgro
 <div id="app" class="hidden">
 <div class="topbar"><span id="olaUser" style="font-weight:bold"></span><span id="badgeRole" class="badge"></span><button style="width:auto;padding:8px 12px" onclick="sair()">Sair</button></div>
 
-<div id="tela-admin" class="hidden">
-<div class="card">
-<h3 style="margin:0;color:#0F2A4A">Painel Administrativo</h3>
-<div class="kpi" style="margin-top:12px">
-<div><b id="kpiCidades">0</b>Cidades</div><div><b id="kpiLocais">0</b>Locais</div>
-<div><b id="kpiPiscas">0</b>Total Piscas</div><div><b id="kpiWatts">0 W</b>Potência Total</div>
+<div id="tela-admin" class="card hidden">
+<button class="sec" onclick="voltarAdmin()">◀ SAIR</button>
+<h2 style="color:#0F2A4A">Painel do Admin</h2>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+<button id="btnAbaPainel" class="abaBtn ativa" onclick="trocarAbaAdmin('painel')">PAINEL</button>
+<button id="btnAbaCadastro" class="abaBtn" onclick="trocarAbaAdmin('cadastro')">CADASTRAR ORNAMENTAÇÃO</button>
+<button id="btnAbaFotos" class="abaBtn" onclick="trocarAbaAdmin('fotos')">FOTOS</button>
 </div>
-<label style="margin-top:14px;display:block">Cadastrar novo prospector</label>
-<input id="novoProspector" placeholder="Nome do novo prospector">
-<button onclick="cadastrarProspector()">CADASTRAR PROSPECTOR</button>
-<label style="margin-top:14px;display:block">Filtrar por cidade</label>
-<input id="filtroCidade" placeholder="Digite a cidade" oninput="renderAdmin()">
-<button class="sec" onclick="gerarRelatorio()">GERAR RELATÓRIO POR CIDADE</button>
-<textarea id="relatorioTxt" rows="8"></textarea>
-</div>
-<button class="sec" onclick="mostrarGaleria()">📷 VER TODAS AS FOTOS</button>
-<button class="outline" onclick="esconderGaleria()">FECHAR FOTOS</button>
-<div id="galeriaAdmin" class="card hidden"><h3 style="margin:0;color:#0F2A4A">Galeria de Fotos</h3><div id="listaFotos"></div></div>
+<div id="abaPainel">
+<h3 style="color:#0F2A4A">Cadastrar novo prospector</h3><input id="novoProspectorNome" placeholder="Nome do prospector"><input id="novoProspectorEmail" placeholder="Email"><input id="novoProspectorSenha" placeholder="Senha"><button class="sec" onclick="cadastrarProspector()">Cadastrar Prospector</button>
+<h3 style="color:#0F2A4A;margin-top:20px">Cadastrar novo administrativo</h3><input id="novoAdminNome" placeholder="Nome do admin"><input id="novoAdminEmail" placeholder="Email"><input id="novoAdminSenha" placeholder="Senha"><button class="sec" onclick="cadastrarAdmin()">Cadastrar Admin</button>
+<h3 style="color:#0F2A4A;margin-top:20px">Cadastrar nova cidade</h3><input id="novaCidade" placeholder="Nome da cidade"><button class="sec" onclick="cadastrarCidade()">Cadastrar Cidade</button>
+<div style="display:flex;gap:10px;margin-top:14px"><div class="card kpi" style="flex:1"><b id="kpiCidades">0</b><br>Cidades</div><div class="card kpi" style="flex:1"><b id="kpiLocais">0</b><br>Locais</div><div class="card kpi" style="flex:1"><b id="kpiPiscas">0</b><br>Pisca-pisca</div><div class="card kpi" style="flex:1"><b id="kpiWatts">0</b><br>Watts</div></div>
+<input id="filtroCidade" placeholder="Filtrar cidade" oninput="renderAdmin()"><div style="display:flex;gap:8px"><button class="outline" onclick="baixarPlanilha()">Baixar planilha</button><button class="outline" onclick="gerarRelatorio()">Gerar relatório</button><button class="danger" onclick="apagarDados()">Apagar dados</button></div>
 <div id="listaAdmin"></div>
+</div>
+<div id="abaCadastro" class="hidden">
+<h3 style="color:#0F2A4A">Cadastrar Ornamentação - como Prospector</h3>
+<input id="cidadeAdm" placeholder="Cidade"><input id="localAdm" placeholder="Nome do local"><input id="ruaAdm" placeholder="Rua / Avenida"><input id="bairroAdm" placeholder="Bairro"><input id="referenciaAdm" placeholder="Referência"><select id="tipoAdm"><option>Piscas-pisca</option><option>Cascata</option><option>Mangueira</option><option>Boneco / Figura</option><option>Árvore</option><option>Outro</option></select><input id="qtdAdm" type="number" value="1"><select id="ligadaAdm"><option value="sim">Ligada?</option><option value="sim">Sim</option><option value="nao">Não</option></select><label>Tirar foto 📷</label><input id="fotosAdm" type="file" accept="image/*" capture="environment"><button class="sec" onclick="adicionarItemAdm()">Adicionar ornamentação</button><div id="itensAdm"></div><button class="sec" onclick="salvarLocalAdm()">SALVAR LOCAL</button>
+</div>
+<div id="abaFotos" class="hidden">
+<h3 style="color:#0F2A4A">Fotos com dados do local</h3><div id="listaFotos" class="galeriaGrid"></div>
+</div>
 </div>
 
 <div id="tela-prospector">
@@ -150,10 +158,16 @@ alert("Local salvo! Pode cadastrar o próximo."); itensAtuais=[]; document.getEl
 function lerFoto(f){return new Promise(res=>{let r=new FileReader(); r.onload=e=>{let img=new Image(); img.onload=()=>{let c=document.createElement("canvas"); let w=img.width,h=img.height; let max=800; if(w>max){h=h*max/w; w=max;} c.width=w; c.height=h; c.getContext("2d").drawImage(img,0,0,w,h); res(c.toDataURL("image/jpeg",0.6));}; img.src=e.target.result;}; r.readAsDataURL(f);});}
 async function carregar(){if(db){db.collection("natal_ornamentacao").onSnapshot((s)=>{dados=s.docs.map(d=>d.data()); renderProspector(); if(role==="ADMIN") renderAdmin();});}else{dados=JSON.parse(localStorage.getItem("natal_dados")||"[]"); renderProspector(); if(role==="ADMIN") renderAdmin();}}
 function renderProspector(){let meus=dados.filter(d=>d.prospector===usuario); let html=meus.length?"":"<p>Nenhum cadastro ainda.</p>"; meus.forEach(d=>{html+=`<div class="item"><b>${d.cidade} - ${d.local}</b><br>Total: <b>${d.totalW} W</b> | ${d.totalKwh.toFixed(1)} kWh/mês<br>${d.itens.map(it=>`- ${it.tipo}: ${it.qtd} piscas = ${it.watts} W`).join("<br")}<br><small>${d.data}</small></div>`;}); document.getElementById("listaMeus").innerHTML=html;}
-function renderAdmin(){let filtro=document.getElementById("filtroCidade").value.toLowerCase(); let lista=dados.filter(d=>!filtro||d.cidade.toLowerCase().includes(filtro)); document.getElementById("kpiCidades").innerText=new Set(lista.map(d=>d.cidade)).size; document.getElementById("kpiLocais").innerText=lista.length; document.getElementById("kpiPiscas").innerText=lista.reduce((a,d)=>a+d.itens.reduce((x,y)=>x+y.qtd,0),0); document.getElementById("kpiWatts").innerText=lista.reduce((a,d)=>a+d.totalW,0)+" W"; let html=lista.length?"":"<div class='card'>Nenhum dado ainda.</div>"; lista.forEach(d=>{let fotosHtml=""; d.itens.forEach(it=>{if(it.fotos) it.fotos.forEach(f=>{fotosHtml+=`<img src="${f}" style="width:100%;border-radius:10px;margin-top:8px">`;});}); html+=`<div class="card item"><b>${d.cidade} - ${d.local}</b> | Por: ${d.prospector}<br>Total: <b>${d.totalW} W</b><br>${d.itens.map(it=>`- ${it.tipo}: ${it.qtd} = ${it.watts} W - IP: ${it.ligada}`).join("<br")}<br><small>${d.data}</small>${fotosHtml}</div>`;}); document.getElementById("listaAdmin").innerHTML=html; renderGaleria();}
-function renderGaleria(){let html=""; dados.forEach(d=>{d.itens.forEach(it=>{if(it.fotos) it.fotos.forEach(f=>{html+=`<div style="margin:12px 0;border:1px solid #ddd;border-radius:10px;padding:10px"><b>${d.cidade} - ${d.local}</b> | ${it.tipo} | Por: ${d.prospector}<br><img src="${f}" style="width:100%;border-radius:10px;margin-top:8px"></div>`;});});}); if(!html) html="<p>Nenhuma foto ainda.</p>"; document.getElementById("listaFotos").innerHTML=html;}
-function mostrarGaleria(){document.getElementById("galeriaAdmin").classList.remove("hidden"); renderGaleria();}
-function esconderGaleria(){document.getElementById("galeriaAdmin").classList.add("hidden");}
+function trocarAbaAdmin(aba){['painel','cadastro','fotos'].forEach(a=>{document.getElementById('aba'+a.charAt(0).toUpperCase()+a.slice(1)).classList.toggle('hidden',a!==aba); document.getElementById('btnAba'+a.charAt(0).toUpperCase()+a.slice(1)).classList.toggle('ativa',a===aba);}); if(aba==='fotos') renderGaleria();}
+function cadastrarAdmin(){let n=document.getElementById('novoAdminNome').value.trim(), e=document.getElementById('novoAdminEmail').value.trim().toLowerCase(), s=document.getElementById('novoAdminSenha').value.trim(); if(!n||!e||!s) return alert('Preencha tudo'); if(usuarios[e]) return alert('Email já existe'); usuarios[e]={senha:s,nome:n,role:'admin'}; localStorage.setItem('usuarios',JSON.stringify(usuarios)); alert('Admin cadastrado!');}
+let itensAdm=[];
+async function adicionarItemAdm(){let tipo=document.getElementById('tipoAdm').value, qtd=parseInt(document.getElementById('qtdAdm').value)||1; let arq=document.getElementById('fotosAdm').files; let fotos=[]; for(let f of arq) fotos.push(await lerFoto(f)); document.getElementById('fotosAdm').value=''; itensAdm.push({tipo,qtd,watts:qtd*10,ligada:document.getElementById('ligadaAdm').value,fotos}); renderItensAdm();}
+function renderItensAdm(){document.getElementById('itensAdm').innerHTML=itensAdm.map((it,i)=>`<div class="card">${it.tipo} - ${it.qtd} - ${it.watts}W ${it.fotos.length?'<br>📷 '+it.fotos.length+' foto(s)':''}</div>`).join('');}
+async function salvarLocalAdm(){if(!itensAdm.length) return alert('Adicione uma ornamentação'); let d={cidade:document.getElementById('cidadeAdm').value,local:document.getElementById('localAdm').value,rua:document.getElementById('ruaAdm').value,bairro:document.getElementById('bairroAdm').value,referencia:document.getElementById('referenciaAdm').value,prospector:usuarioLogado.nome,itens:itensAdm,totalW:itensAdm.reduce((a,b)=>a+b.watts,0),data:new Date().toLocaleString()}; await addDoc(collection(db,'levantamentos'),d); itensAdm=[]; renderItensAdm(); alert('Salvo!');}
+function renderAdmin(){let filtro=document.getElementById("filtroCidade").value.toLowerCase(); let lista=dados.filter(d=>!filtro||d.cidade.toLowerCase().includes(filtro)); document.getElementById("kpiCidades").innerText=new Set(lista.map(d=>d.cidade)).size; document.getElementById("kpiLocais").innerText=lista.length; document.getElementById("kpiPiscas").innerText=lista.reduce((a,d)=>a+d.itens.reduce((x,y)=>x+y.qtd,0),0); document.getElementById("kpiWatts").innerText=lista.reduce((a,d)=>a+d.totalW,0)+" W"; let html=lista.length?"":"<div class='card'>Nenhum dado ainda.</div>"; lista.forEach(d=>{html+=`<div class="card item"><b>${d.cidade} - ${d.local}</b> | Por: ${d.prospector}<br>Total: <b>${d.totalW} W</b><br>${d.itens.map(it=>`- ${it.tipo}: ${it.qtd} = ${it.watts} W - Ligada: ${it.ligada}`).join("<br")}<br><small>${d.data}</small></div>`;}); document.getElementById("listaAdmin").innerHTML=html;}
+function renderGaleria(){let html=""; dados.forEach(d=>{d.itens.forEach(it=>{if(it.fotos) it.fotos.forEach(f=>{html+=`<div style="border:1px solid #ddd;border-radius:12px;padding:8px;background:#fff"><img src="${f}" class="thumb" onclick="window.open('${f}','_blank')"><b style="font-size:13px">${d.cidade} - ${d.local}</b><br><small>${it.tipo} | Qtd: ${it.qtd} | ${it.watts} W<br>Por: ${d.prospector}<br>${d.data}</small></div>`;});});}); if(!html) html="<p>Nenhuma foto ainda.</p>"; document.getElementById("listaFotos").innerHTML=html;}
+function mostrarGaleria(){trocarAbaAdmin('fotos');}
+function esconderGaleria(){trocarAbaAdmin('painel');}
 function cadastrarProspector(){let n=document.getElementById("novoProspector").value.trim(); if(!n) return alert("Digite o nome"); PROSPECTORES.push(n); alert("Prospector "+n+" cadastrado!"); document.getElementById("novoProspector").value="";}
 function gerarRelatorio(){let filtro=document.getElementById("filtroCidade").value.trim(); let lista=dados.filter(d=>!filtro||d.cidade.toLowerCase().includes(filtro.toLowerCase())); let txt=`RELATÓRIO - NATAL\nCidade: ${filtro||"Todas"}\nLocais: ${lista.length}\nPotência total: ${lista.reduce((a,d)=>a+d.totalW,0)} W\n\n`+lista.map(d=>`${d.local} - ${d.totalW} W (por ${d.prospector})\n`+d.itens.map(it=>`  - ${it.tipo}: ${it.qtd} = ${it.watts} W`).join("\n")).join("\n\n"); document.getElementById("relatorioTxt").value=txt;}
 let u=localStorage.getItem("natal_user"); if(u){usuario=u; role=localStorage.getItem("natal_role"); mostrarApp();}
