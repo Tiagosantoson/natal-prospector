@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema Natal - Prospector</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#0F2A4A;color:#fff;min-height:100vh}
+header{background:linear-gradient(180deg,#0F2A4A,#122F52);border-bottom:3px solid #C9A227;padding:18px;text-align:center}
+header h1{margin:0;font-size:22px;letter-spacing:1px}
+header p{margin:4px 0 0;color:#C9A227;font-weight:bold}
+.card{background:#fff;color:#111;border-radius:14px;padding:18px;margin:14px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+input,select,textarea{width:100%;padding:13px;margin:8px 0;border:2px solid #ddd;border-radius:10px;font-size:16px}
+button{width:100%;padding:14px;border:none;border-radius:10px;background:#C9A227;color:#0F2A4A;font-weight:900;font-size:16px;cursor:pointer;margin-top:8px}
+button.sec{background:#0F2A4A;color:#fff}
+button.outline{background:#fff;color:#0F2A4A;border:2px solid #0F2A4A}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{padding:10px 13px;border:2px solid #0F2A4A;border-radius:20px;cursor:pointer;font-weight:bold;background:#fff;font-size:14px}
+.chip.on{background:#0F2A4A;color:#fff}
+.item{background:#f2f2f2;border-left:5px solid #C9A227;padding:12px;border-radius:10px;margin:10px 0;color:#111}
+.item img{width:100%;border-radius:10px;margin-top:8px}
+.hidden{display:none}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px}
+.badge{background:#C9A227;color:#0F2A4A;padding:6px 10px;border-radius:20px;font-weight:900;font-size:13px}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi div{background:#0F2A4A;color:#fff;padding:14px;border-radius:12px;text-align:center}
+.kpi b{font-size:22px;color:#C9A227;display:block}
+label{font-weight:bold;font-size:14px}
+.subitem{background:#fff;border:1px solid #ddd;border-radius:10px;padding:10px;margin:8px 0}
+</style>
+</head>
+<body>
+<header><h1>SISTEMA NATAL - PROSPECTOR</h1><p>Levantamento de Ornamentação Natalina</p></header>
+
+<div id="tela-login" class="card">
+<h2 style="margin:0;color:#0F2A4A">Digite seu nome para entrar</h2>
+<p style="color:#555">Somente nomes cadastrados têm acesso.</p>
+<input id="nomeLogin" placeholder="Ex: Roberto" autocomplete="off">
+<button onclick="entrar()">ENTRAR</button>
+<p id="erroLogin" style="color:red;font-weight:bold"></p>
+</div>
+
+<div id="app" class="hidden">
+<div class="topbar"><span id="olaUser" style="font-weight:bold"></span><span id="badgeRole" class="badge"></span><button style="width:auto;padding:8px 12px" onclick="sair()">Sair</button></div>
+
+<div id="tela-admin" class="hidden">
+<div class="card">
+<h3 style="margin:0;color:#0F2A4A">Painel Administrativo</h3>
+<div class="kpi" style="margin-top:12px">
+<div><b id="kpiCidades">0</b>Cidades</div><div><b id="kpiLocais">0</b>Locais</div>
+<div><b id="kpiPiscas">0</b>Total Piscas</div><div><b id="kpiWatts">0 W</b>Potência Total</div>
+</div>
+<label style="margin-top:14px;display:block">Cadastrar novo prospector</label>
+<input id="novoProspector" placeholder="Nome do novo prospector">
+<button onclick="cadastrarProspector()">CADASTRAR PROSPECTOR</button>
+<label style="margin-top:14px;display:block">Filtrar por cidade</label>
+<input id="filtroCidade" placeholder="Digite a cidade" oninput="renderAdmin()">
+<button class="sec" onclick="gerarRelatorio()">GERAR RELATÓRIO POR CIDADE</button>
+<textarea id="relatorioTxt" rows="8"></textarea>
+</div><div id="listaAdmin"></div>
+</div>
+
+<div id="tela-prospector">
+<div class="card">
+<h3 style="margin:0;color:#0F2A4A">Novo Local</h3>
+<label>Cidade</label><input id="cidade" placeholder="Ex: Marechal Deodoro">
+<label>Local (Praça / Bairro)</label><input id="local" placeholder="Ex: Praça do Centro Histórico">
+
+<h3 style="color:#0F2A4A;margin-top:16px">Ornamentações deste local</h3>
+<div id="listaItens"></div>
+
+<div style="background:#FFF8DC;padding:12px;border-radius:10px">
+<label>Tipo de Ornamentação</label>
+<div class="chips" id="chips">
+<div class="chip" onclick="selTipo(this,'Pisca')">Pisca</div>
+<div class="chip" onclick="selTipo(this,'Mangueira LED')">Mangueira LED</div>
+<div class="chip" onclick="selTipo(this,'Estrela')">Estrela</div>
+<div class="chip" onclick="selTipo(this,'Ornamentação de Poste')">Ornamentação de Poste</div>
+<div class="chip" onclick="selTipo(this,'Letreiro')">Letreiro</div>
+<div class="chip" onclick="selTipo(this,'Cascata')">Cascata</div>
+</div>
+<label>Quantidade de piscas</label><input id="qtd" type="number" placeholder="Ex: 50">
+<p id="calcAuto" style="font-weight:bold;color:#0F2A4A">Potência: 0 W | Consumo: 0 kWh/mês (12h/dia)</p>
+<label>Ligada na IP?</label><select id="ligadaIP"><option>Sim</option><option>Não</option><option>Não identificado</option></select>
+<label>Fotos desta ornamentação</label><input id="fotos" type="file" accept="image/*" multiple>
+<label>Observação</label><textarea id="obs" placeholder="Ex: Ligado direto no poste"></textarea>
+<button class="outline" onclick="adicionarItem()">+ ADICIONAR OUTRA ORNAMENTAÇÃO</button>
+</div>
+<p style="font-size:13px;color:#555">Adicione todas as ornamentações desta praça antes de salvar o local.</p>
+<button onclick="salvarLocal()">SALVAR E ADICIONAR OUTRO LOCAL</button>
+</div>
+<div class="card"><h3 style="margin:0;color:#0F2A4A">Meus cadastros</h3><div id="listaMeus"></div></div>
+</div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig={apiKey:"COLE_AQUI",authDomain:"COLE_AQUI",projectId:"COLE_AQUI",storageBucket:"COLE_AQUI",messagingSenderId:"COLE_AQUI",appId:"COLE_AQUI"};
+let db=null; try{firebase.initializeApp(firebaseConfig); db=firebase.firestore();}catch(e){}
+let ADMINS=["Dono","Mariane","Felipe","Diogo"];
+let PROSPECTORES=["Roberto","Wendell","Sergio","Alexandre","Aurelio","Jefferson","Lucas","Tiago","Gustavo"];
+let tipoSel="", usuario="", role="", dados=[], itensAtuais=[];
+function norm(s){return s.trim().toLowerCase();}
+function acharNome(n){let a=ADMINS.find(x=>norm(x)===norm(n)); if(a) return {nome:a,role:"ADMIN"}; let p=PROSPECTORES.find(x=>norm(x)===norm(n)); if(p) return {nome:p,role:"PROSPECTOR"}; return null;}
+function entrar(){let n=document.getElementById("nomeLogin").value; let f=acharNome(n); if(!f){document.getElementById("erroLogin").innerText="Nome não autorizado. Fala com o administrativo."; return;} usuario=f.nome; role=f.role; localStorage.setItem("natal_user",usuario); localStorage.setItem("natal_role",role); mostrarApp();}
+function mostrarApp(){document.getElementById("tela-login").classList.add("hidden"); document.getElementById("app").classList.remove("hidden"); document.getElementById("olaUser").innerText="Olá, "+usuario; document.getElementById("badgeRole").innerText=role; if(role==="ADMIN") document.getElementById("tela-admin").classList.remove("hidden"); renderItens(); carregar();}
+function sair(){localStorage.clear(); location.reload();}
+function selTipo(el,t){document.querySelectorAll(".chip").forEach(c=>c.classList.remove("on")); el.classList.add("on"); tipoSel=t;}
+document.getElementById("qtd").addEventListener("input",()=>{let q=parseInt(document.getElementById("qtd").value||0); let w=q*3; let kwh=(w*12*30/1000).toFixed(1); document.getElementById("calcAuto").innerText=`Potência: ${w} W | Consumo: ${kwh} kWh/mês (12h/dia)`;});
+async function adicionarItem(){
+if(!tipoSel||!document.getElementById("qtd").value){alert("Escolha o tipo e a quantidade primeiro!"); return;}
+let qtd=parseInt(document.getElementById("qtd").value); let watts=qtd*3; let kwh=(watts*12*30/1000);
+let fotos=[]; for(let f of document.getElementById("fotos").files){fotos.push(await lerFoto(f));}
+itensAtuais.push({tipo:tipoSel,qtd,watts,kwh,ligada:document.getElementById("ligadaIP").value,obs:document.getElementById("obs").value,fotos});
+tipoSel=""; document.getElementById("qtd").value=""; document.getElementById("obs").value=""; document.getElementById("fotos").value=""; document.querySelectorAll(".chip").forEach(c=>c.classList.remove("on")); document.getElementById("calcAuto").innerText="Potência: 0 W | Consumo: 0 kWh/mês (12h/dia)"; renderItens();
+}
+function renderItens(){let h=itensAtuais.length?"":"<p style='color:#777'>Nenhuma ornamentação adicionada ainda neste local.</p>"; itensAtuais.forEach((it,i)=>{h+=`<div class="subitem"><b>${i+1}. ${it.tipo}</b> - ${it.qtd} piscas - <b>${it.watts} W</b> - ${it.kwh.toFixed(1)} kWh/mês<br>Ligada IP: ${it.ligada} ${it.obs?"| "+it.obs:""} ${it.fotos.map(f=>`<img src="${f}" style="width:100%;border-radius:8px;margin-top:6px">`).join("")} <button class="sec" style="padding:8px" onclick="removerItem(${i})">Remover</button></div>`;}); document.getElementById("listaItens").innerHTML=h;}
+function removerItem(i){itensAtuais.splice(i,1); renderItens();}
+async function salvarLocal(){
+let cidade=document.getElementById("cidade").value.trim(); let local=document.getElementById("local").value.trim();
+if(!cidade||!local){alert("Preencha cidade e local!"); return;}
+if(itensAtuais.length===0){alert("Adicione pelo menos 1 ornamentação antes de salvar o local!"); return;}
+let totalW=itensAtuais.reduce((a,x)=>a+x.watts,0); let totalKwh=itensAtuais.reduce((a,x)=>a+x.kwh,0);
+let reg={cidade,local,itens:itensAtuais,totalW,totalKwh,prospector:usuario,data:new Date().toLocaleString("pt-BR")};
+if(db){await db.collection("natal_ornamentacao").add(reg);}else{let l=JSON.parse(localStorage.getItem("natal_dados")||"[]"); l.push(reg); localStorage.setItem("natal_dados",JSON.stringify(l));}
+alert("Local salvo! Pode cadastrar o próximo."); itensAtuais=[]; document.getElementById("local").value=""; renderItens(); carregar();
+}
+function lerFoto(f){return new Promise(res=>{let r=new FileReader(); r.onload=e=>res(e.target.result); r.readAsDataURL(f);});}
+async function carregar(){if(db){let s=await db.collection("natal_ornamentacao").get(); dados=s.docs.map(d=>d.data());}else{dados=JSON.parse(localStorage.getItem("natal_dados")||"[]");} renderProspector(); if(role==="ADMIN") renderAdmin();}
+function renderProspector(){let meus=dados.filter(d=>d.prospector===usuario); let html=meus.length?"":"<p>Nenhum cadastro ainda.</p>"; meus.forEach(d=>{html+=`<div class="item"><b>${d.cidade} - ${d.local}</b><br>Total: <b>${d.totalW} W</b> | ${d.totalKwh.toFixed(1)} kWh/mês<br>${d.itens.map(it=>`- ${it.tipo}: ${it.qtd} piscas = ${it.watts} W`).join("<br")}<br><small>${d.data}</small></div>`;}); document.getElementById("listaMeus").innerHTML=html;}
+function renderAdmin(){let filtro=document.getElementById("filtroCidade").value.toLowerCase(); let lista=dados.filter(d=>!filtro||d.cidade.toLowerCase().includes(filtro)); document.getElementById("kpiCidades").innerText=new Set(lista.map(d=>d.cidade)).size; document.getElementById("kpiLocais").innerText=lista.length; document.getElementById("kpiPiscas").innerText=lista.reduce((a,d)=>a+d.itens.reduce((x,y)=>x+y.qtd,0),0); document.getElementById("kpiWatts").innerText=lista.reduce((a,d)=>a+d.totalW,0)+" W"; let html=lista.length?"":"<div class='card'>Nenhum dado ainda.</div>"; lista.forEach(d=>{html+=`<div class="card item"><b>${d.cidade} - ${d.local}</b> | Por: ${d.prospector}<br>Total: <b>${d.totalW} W</b><br>${d.itens.map(it=>`- ${it.tipo}: ${it.qtd} = ${it.watts} W - IP: ${it.ligada}`).join("<br")}<br><small>${d.data}</small></div>`;}); document.getElementById("listaAdmin").innerHTML=html;}
+function cadastrarProspector(){let n=document.getElementById("novoProspector").value.trim(); if(!n) return alert("Digite o nome"); PROSPECTORES.push(n); alert("Prospector "+n+" cadastrado!"); document.getElementById("novoProspector").value="";}
+function gerarRelatorio(){let filtro=document.getElementById("filtroCidade").value.trim(); let lista=dados.filter(d=>!filtro||d.cidade.toLowerCase().includes(filtro.toLowerCase())); let txt=`RELATÓRIO - NATAL\nCidade: ${filtro||"Todas"}\nLocais: ${lista.length}\nPotência total: ${lista.reduce((a,d)=>a+d.totalW,0)} W\n\n`+lista.map(d=>`${d.local} - ${d.totalW} W (por ${d.prospector})\n`+d.itens.map(it=>`  - ${it.tipo}: ${it.qtd} = ${it.watts} W`).join("\n")).join("\n\n"); document.getElementById("relatorioTxt").value=txt;}
+let u=localStorage.getItem("natal_user"); if(u){usuario=u; role=localStorage.getItem("natal_role"); mostrarApp();}
+</script>
+</body>
+</html>
